@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE DIAL-OFF</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #12151c;
+    --bg-raised: #1a1f29;
+    --line: #2a3140;
+    --cream: #ece7da;
+    --muted: #8992a3;
+    --gold: #c9a227;
+    --blue: #3e7cb1;
+    --blue-dim: #24435c;
+    --red: #c1502e;
+    --red-dim: #4a2419;
+    --teal: #3a8c78;
+  }
+  *{box-sizing:border-box;}
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001s !important; animation-iteration-count:1 !important;}
+  }
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 15% 0%, rgba(201,162,39,0.07), transparent 45%),
+      var(--bg);
+    color:var(--cream);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    padding:20px 16px 60px;
+  }
+  .wrap{max-width:520px;margin:0 auto;}
+
+  /* ---------- Masthead ---------- */
+  .masthead{text-align:center;margin-bottom:22px;}
+  .masthead .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;letter-spacing:3px;color:var(--gold);
+    text-transform:uppercase;
+  }
+  .masthead h1{
+    font-family:'Oswald',sans-serif;
+    font-size:40px;font-weight:700;letter-spacing:1px;
+    margin:4px 0 2px;
+    text-transform:uppercase;
+    background:linear-gradient(180deg,#fff, #cfd6e0 70%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .masthead .sub{font-size:12px;color:var(--muted);font-family:'IBM Plex Mono',monospace;}
+
+  /* ---------- Character select ---------- */
+  .select-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:26px;}
+  .char-card{
+    background:var(--bg-raised);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:20px 10px 16px;
+    text-align:center;
+    cursor:pointer;
+    transition:transform .15s ease, border-color .15s ease;
+  }
+  .char-card:hover{transform:translateY(-3px);}
+  .char-card.dev:hover{border-color:var(--blue);}
+  .char-card.tomas:hover{border-color:var(--red);}
+  .char-card .stage{height:120px;display:flex;align-items:flex-end;justify-content:center;}
+  .char-name{
+    font-family:'Oswald',sans-serif;font-size:20px;letter-spacing:1px;
+    text-transform:uppercase;margin-top:10px;
+  }
+  .char-tag{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;}
+
+  /* suited rep figure */
+  .rep{transform-origin:bottom center;}
+  .rep .arm-phone{transform-origin:62px 78px;animation:swing 2.6s ease-in-out infinite;}
+  .rep .torso{animation:breathe 2.6s ease-in-out infinite;}
+  @keyframes swing{
+    0%,100%{transform:rotate(0deg);}
+    50%{transform:rotate(-9deg);}
+  }
+  @keyframes breathe{
+    0%,100%{transform:translateY(0);}
+    50%{transform:translateY(-1.5px);}
+  }
+
+  /* ---------- App shell ---------- */
+  .tabs{display:flex;gap:8px;margin:20px 0 18px;}
+  .tab-btn{
+    flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);
+    background:var(--bg-raised);color:var(--muted);
+    font-family:'Oswald',sans-serif;letter-spacing:1px;font-size:13px;
+    text-transform:uppercase;cursor:pointer;
+  }
+  .tab-btn.active{color:#12151c;background:var(--gold);border-color:var(--gold);}
+
+  .card{
+    background:var(--bg-raised);border:1px solid var(--line);
+    border-radius:14px;padding:18px;margin-bottom:14px;
+  }
+  .row{display:flex;align-items:center;justify-content:space-between;}
+  .me-header{display:flex;align-items:center;gap:12px;margin-bottom:4px;}
+  .me-header svg{width:46px;height:46px;}
+  .me-header .who{font-family:'Oswald',sans-serif;font-size:15px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);}
+  .me-header .who b{color:var(--cream);}
+
+  .big-stat{text-align:center;padding:8px 0 4px;}
+  .big-stat .num{font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:52px;line-height:1;}
+  .big-stat .lbl{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-top:6px;}
+  .bank-note{text-align:center;font-size:11px;color:var(--gold);font-family:'IBM Plex Mono',monospace;margin-top:4px;}
+
+  .progress-track{height:8px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:12px;}
+  .progress-fill{height:100%;border-radius:6px;transition:width .4s ease;}
+
+  .week-note{text-align:center;font-size:11px;color:var(--muted);margin-top:10px;font-family:'IBM Plex Mono',monospace;}
+
+  .input-row{display:flex;gap:8px;margin-top:16px;}
+  input[type=number]{
+    flex:1;background:#0f1219;border:1px solid var(--line);border-radius:10px;
+    color:var(--cream);font-family:'IBM Plex Mono',monospace;font-size:16px;
+    padding:12px;text-align:center;
+  }
+  input[type=number]:focus{outline:none;border-color:var(--gold);}
+  button.primary{
+    background:var(--gold);color:#12151c;border:none;border-radius:10px;
+    padding:12px 18px;font-family:'Oswald',sans-serif;font-weight:600;
+    letter-spacing:1px;text-transform:uppercase;font-size:13px;cursor:pointer;
+  }
+  button.secondary{
+    width:100%;margin-top:10px;background:transparent;border:1px solid var(--teal);
+    color:var(--teal);border-radius:10px;padding:12px;
+    font-family:'Oswald',sans-serif;font-weight:600;letter-spacing:1px;
+    text-transform:uppercase;font-size:13px;cursor:pointer;
+  }
+  button.secondary:active{background:rgba(58,140,120,0.15);}
+  button:disabled{opacity:.5;cursor:default;}
+
+  .glance{display:flex;gap:10px;margin-top:4px;}
+  .glance .who-mini{flex:1;background:#0f1219;border-radius:10px;padding:10px;text-align:center;border:1px solid var(--line);}
+  .glance .who-mini .n{font-family:'Oswald',sans-serif;font-size:14px;text-transform:uppercase;letter-spacing:1px;}
+  .glance .who-mini .v{font-family:'IBM Plex Mono',monospace;font-size:20px;margin-top:2px;}
+  .glance .who-mini.dev{border-color:var(--blue-dim);}
+  .glance .who-mini.tomas{border-color:var(--red-dim);}
+
+  .section-title{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin:18px 0 8px;}
+  .entry{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-family:'IBM Plex Mono',monospace;font-size:13px;}
+  .entry:last-child{border-bottom:none;}
+  .entry .t{color:var(--muted);}
+  .empty{color:var(--muted);font-size:13px;text-align:center;padding:14px 0;font-family:'IBM Plex Mono',monospace;}
+
+  /* ---------- Versus page ---------- */
+  .vs-head{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:6px;}
+  .vs-side{flex:1;text-align:center;}
+  .vs-side svg{width:64px;height:64px;}
+  .vs-side .nm{font-family:'Oswald',sans-serif;font-size:15px;text-transform:uppercase;letter-spacing:1px;margin-top:4px;}
+  .vs-mid{font-family:'Oswald',sans-serif;font-size:22px;color:var(--gold);font-weight:700;}
+
+  .bar-compare{margin-top:14px;}
+  .bar-label{display:flex;justify-content:space-between;font-family:'IBM Plex Mono',monospace;font-size:12px;margin-bottom:4px;}
+  .bar-track{height:16px;border-radius:8px;background:#0f1219;overflow:hidden;margin-bottom:12px;border:1px solid var(--line);}
+  .bar-fill{height:100%;transition:width .4s ease;}
+
+  table.history{width:100%;border-collapse:collapse;font-family:'IBM Plex Mono',monospace;font-size:11.5px;}
+  table.history th{
+    text-align:left;color:var(--muted);font-weight:500;font-size:10px;
+    letter-spacing:1px;text-transform:uppercase;padding:6px 4px;border-bottom:1px solid var(--line);
+  }
+  table.history td{padding:8px 4px;border-bottom:1px solid var(--line);}
+  table.history tr:last-child td{border-bottom:none;}
+  .pill{display:inline-block;padding:2px 7px;border-radius:20px;font-size:10px;}
+  .pill.hit{background:rgba(58,140,120,.2);color:var(--teal);}
+  .pill.miss{background:rgba(193,80,46,.15);color:#e08a6e;}
+
+  .footer-note{text-align:center;font-size:11px;color:var(--muted);margin-top:20px;font-family:'IBM Plex Mono',monospace;}
+  .reset-link{text-align:center;margin-top:18px;}
+  .reset-link a{color:var(--muted);font-size:11px;font-family:'IBM Plex Mono',monospace;cursor:pointer;text-decoration:underline;}
+
+  /* ---------- Boxing intro ---------- */
+  .intro{
+    position:fixed;inset:0;z-index:999;
+    background:radial-gradient(circle at 50% 40%, #23283a 0%, #0b0d12 70%);
+    display:flex;align-items:center;justify-content:center;
+    overflow:hidden;
+  }
+  .intro::before, .intro::after{
+    content:"";position:absolute;top:0;bottom:0;width:50%;
+    opacity:0;transition:opacity .5s ease;
+  }
+  .intro::before{left:0;background:linear-gradient(90deg, rgba(62,124,177,.25), transparent);}
+  .intro::after{right:0;background:linear-gradient(-90deg, rgba(193,80,46,.25), transparent);}
+  .intro.show-blue::before{opacity:1;}
+  .intro.show-red::after{opacity:1;}
+
+  .intro-skip{
+    position:absolute;top:18px;right:18px;
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:2px;
+    color:var(--muted);cursor:pointer;padding:6px 10px;
+    border:1px solid var(--line);border-radius:20px;z-index:5;
+  }
+  .intro-stage{
+    text-align:center;position:relative;width:100%;height:100%;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .intro-line{
+    position:absolute;opacity:0;font-family:'Oswald',sans-serif;
+    text-transform:uppercase;letter-spacing:2px;
+  }
+  .intro-eyebrow{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:4px;color:var(--gold);}
+  .intro-title{font-size:34px;font-weight:700;color:var(--cream);letter-spacing:1px;}
+  .intro-tagline{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--muted);letter-spacing:1px;text-transform:none;}
+  .fade-in{animation:fadeInPop .6s ease forwards;}
+  .fade-out{animation:fadeOutPop .45s ease forwards;}
+  @keyframes fadeInPop{
+    0%{opacity:0;transform:scale(.92);}
+    100%{opacity:1;transform:scale(1);}
+  }
+  @keyframes fadeOutPop{
+    0%{opacity:1;transform:scale(1);}
+    100%{opacity:0;transform:scale(1.04);}
+  }
+  .corner-block{
+    position:absolute;display:flex;flex-direction:column;align-items:center;opacity:0;
+  }
+  .corner-block.left{left:8%;}
+  .corner-block.right{right:8%;}
+  .corner-block svg{width:110px;height:110px;}
+  .corner-label{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:2px;margin-top:6px;opacity:0;}
+  .corner-name{font-family:'Oswald',sans-serif;font-size:30px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-top:2px;opacity:0;}
+  .slide-left{animation:slideLeft .8s cubic-bezier(.2,.8,.3,1.1) forwards;}
+  .slide-right{animation:slideRight .8s cubic-bezier(.2,.8,.3,1.1) forwards;}
+  @keyframes slideLeft{
+    0%{opacity:0;transform:translateX(-90px) scale(.85);}
+    100%{opacity:1;transform:translateX(0) scale(1);}
+  }
+  @keyframes slideRight{
+    0%{opacity:0;transform:translateX(90px) scale(.85);}
+    100%{opacity:1;transform:translateX(0) scale(1);}
+  }
+  .label-in{animation:fadeInPop .5s ease .3s forwards;}
+  .zoom-pop{animation:zoomPop .6s cubic-bezier(.2,.9,.25,1.4) .5s forwards;}
+  @keyframes zoomPop{
+    0%{opacity:0;transform:scale(2.2);}
+    60%{opacity:1;transform:scale(0.94);}
+    100%{opacity:1;transform:scale(1);}
+  }
+  .intro-vs{
+    position:absolute;font-family:'Oswald',sans-serif;font-size:60px;font-weight:700;
+    color:var(--gold);opacity:0;text-shadow:0 0 40px rgba(201,162,39,.6);
+  }
+  .shake{animation:shake .45s ease;}
+  @keyframes shake{
+    0%,100%{transform:translate(0,0);}
+    20%{transform:translate(-6px,2px);}
+    40%{transform:translate(6px,-2px);}
+    60%{transform:translate(-4px,1px);}
+    80%{transform:translate(4px,-1px);}
+  }
+  .spotlight-sweep{
+    position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(circle at 50% 50%, rgba(201,162,39,.12), transparent 55%);
+    opacity:0;animation:spotlightPulse 3.5s ease-in-out infinite;
+  }
+  @keyframes spotlightPulse{
+    0%,100%{opacity:0.25;transform:scale(1);}
+    50%{opacity:0.55;transform:scale(1.08);}
+  }
+  #intro-app-wrap{opacity:0;transition:opacity .5s ease;}
+  #intro-app-wrap.visible{opacity:1;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div id="intro-overlay"></div>
+
+  <div id="intro-app-wrap">
+  <div class="masthead">
+    <div class="eyebrow">Now &mdash; End of August</div>
+    <h1>The Dial-Off</h1>
+    <div class="sub">250 CALLS / WEEK &middot; WEEKS RUN THU&ndash;WED</div>
+  </div>
+
+  <div id="app"></div>
+  </div>
+
+</div>
+
+<script>
+/* ---------------- Firestore via plain REST (no SDK, no streaming — just regular HTTPS requests) ---------------- */
+const PROJECT_ID = 'capturecall-campaign';
+const API_KEY = 'AIzaSyCvgAsuXvEQYznRfSuj2GftXDzys37GrZo';
+const ENTRIES_COL = 'dialoff_entries';
+const MEETINGS_COL = 'dialoff_meetings';
+const GOAL = 250;
+
+function toFirestoreFields(obj){
+  const fields = {};
+  for(const [k, v] of Object.entries(obj)){
+    if(typeof v === 'string') fields[k] = { stringValue: v };
+    else if(typeof v === 'number') fields[k] = { integerValue: String(Math.round(v)) };
+  }
+  return fields;
+}
+function fromFirestoreFields(fields){
+  const obj = {};
+  for(const [k, v] of Object.entries(fields || {})){
+    if('stringValue' in v) obj[k] = v.stringValue;
+    else if('integerValue' in v) obj[k] = parseInt(v.integerValue, 10);
+    else if('doubleValue' in v) obj[k] = v.doubleValue;
+  }
+  return obj;
+}
+async function fsListDocs(collection){
+  const url = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents/${collection}?pageSize=300&key=${API_KEY}`;
+  const res = await fetch(url);
+  if(!res.ok) throw new Error('Firestore REST error: ' + res.status);
+  const json = await res.json();
+  const docs = json.documents || [];
+  return docs.map(d=>({ id: d.name.split('/').pop(), ...fromFirestoreFields(d.fields) }));
+}
+async function fsAddDoc(collection, obj){
+  const url = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents/${collection}?key=${API_KEY}`;
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ fields: toFirestoreFields(obj) })
+  });
+  if(!res.ok) throw new Error('Firestore REST error: ' + res.status);
+  return res.json();
+}
+
+/* ---------------- Character art ---------------- */
+function repSVG(color, colorDark, id){
+  return `
+  <svg viewBox="0 0 124 140" xmlns="http://www.w3.org/2000/svg" class="rep" id="${id}">
+    <ellipse cx="62" cy="132" rx="34" ry="6" fill="#000" opacity="0.25"/>
+    <g class="torso">
+      <path d="M40 128 L38 82 Q38 62 62 60 Q86 62 86 82 L84 128 Z" fill="${color}"/>
+      <path d="M62 60 L54 70 L62 78 L70 70 Z" fill="#e9e2d0"/>
+      <path d="M59 72 L65 72 L63 100 L61 100 Z" fill="${colorDark}"/>
+      <path d="M38 82 Q30 90 32 108 L40 106 Q39 92 44 84 Z" fill="${colorDark}"/>
+      <circle cx="62" cy="42" r="20" fill="#e9c9a0"/>
+      <path d="M42 38 Q42 20 62 20 Q82 20 82 38 L82 30 Q62 16 42 30 Z" fill="#2b2016"/>
+      <circle cx="55" cy="43" r="1.6" fill="#2b2016"/>
+      <circle cx="69" cy="43" r="1.6" fill="#2b2016"/>
+      <path d="M56 50 Q62 54 68 50" stroke="#8a5b3d" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+    </g>
+    <g class="arm-phone">
+      <path d="M84 84 Q96 76 92 62 Q90 56 84 58 Q88 68 80 78 Z" fill="${color}"/>
+      <rect x="86" y="50" width="10" height="18" rx="3" fill="#1a1f29" transform="rotate(18 91 59)"/>
+    </g>
+    <path d="M38 84 Q26 92 28 110 L36 108 Q35 96 42 88 Z" fill="${color}"/>
+  </svg>`;
+}
+
+const REPS = {
+  dev: repSVG('var(--blue)', 'var(--blue-dim)', 'dev-rep'),
+  tomas: repSVG('var(--red)', 'var(--red-dim)', 'tomas-rep')
+};
+
+/* ---------------- Date / week helpers ---------------- */
+function weekStartFor(ts){
+  const d = new Date(ts);
+  d.setHours(0,0,0,0);
+  const day = d.getDay(); // 0 Sun ... 4 Thu
+  const diff = (day - 4 + 7) % 7;
+  d.setDate(d.getDate() - diff);
+  return d.getTime();
+}
+function fmtDate(ts){
+  return new Date(ts).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+}
+function fmtTime(ts){
+  return new Date(ts).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+}
+function daysUntilNextThursday(){
+  const now = new Date();
+  const day = now.getDay();
+  let diff = (4 - day + 7) % 7;
+  if(diff === 0) diff = 7;
+  return diff;
+}
+
+/* ---------------- State ---------------- */
+let me = null; // 'dev' | 'tomas'
+let data = { entries: [], meetings: [] };
+let activeTab = 'log';
+let unsubEntries = null;
+let unsubMeetings = null;
+
+function loadMe(){
+  try{
+    me = localStorage.getItem('dial-off-who-am-i') || null;
+  }catch(e){ me = null; }
+}
+function saveMe(v){
+  me = v;
+  try{ localStorage.setItem('dial-off-who-am-i', v); }catch(e){}
+}
+
+/* Poll Firestore via plain REST fetches (no SDK, no live streaming) */
+let pollTimer = null;
+async function refreshData(){
+  try{
+    const [entries, meetings] = await Promise.all([
+      fsListDocs(ENTRIES_COL),
+      fsListDocs(MEETINGS_COL)
+    ]);
+    entries.sort((a,b)=>a.ts-b.ts);
+    meetings.sort((a,b)=>a.ts-b.ts);
+    data.entries = entries;
+    data.meetings = meetings;
+    render();
+    return true;
+  }catch(e){
+    console.error('refresh failed', e);
+    return false;
+  }
+}
+function startPolling(){
+  if(pollTimer) clearInterval(pollTimer);
+  pollTimer = setInterval(refreshData, 6000);
+}
+
+async function logCalls(person, calls){
+  await fsAddDoc(ENTRIES_COL, { person, calls, ts: Date.now() });
+  await refreshData();
+}
+async function logMeeting(person){
+  await fsAddDoc(MEETINGS_COL, { person, ts: Date.now() });
+  await refreshData();
+}
+
+/* ---------------- Weekly computation ---------------- */
+function allWeekStarts(){
+  const set = new Set();
+  data.entries.forEach(e=>set.add(weekStartFor(e.ts)));
+  data.meetings.forEach(e=>set.add(weekStartFor(e.ts)));
+  set.add(weekStartFor(Date.now()));
+  return [...set].sort((a,b)=>a-b);
+}
+function personWeeks(person, starts){
+  let banked = 0; // can go negative (debt) or positive (credit)
+  return starts.map(ws=>{
+    const total = data.entries.filter(e=>e.person===person && weekStartFor(e.ts)===ws)
+      .reduce((s,e)=>s+e.calls,0);
+    const meetings = data.meetings.filter(e=>e.person===person && weekStartFor(e.ts)===ws).length;
+    const available = total + banked;
+    const hit = available >= GOAL;
+    const carryOut = available - GOAL; // positive = credit forward, negative = debt forward
+    const leftThisWeek = Math.max(0, GOAL - available);
+    const bankedIn = banked;
+    banked = carryOut;
+    return { weekStart: ws, total, meetings, bankedIn, hit, overflow: carryOut, leftThisWeek };
+  });
+}
+
+/* ---------------- Rendering ---------------- */
+function render(){
+  const app = document.getElementById('app');
+  if(!me){ app.innerHTML = renderSelect(); attachSelectHandlers(); return; }
+  app.innerHTML = renderShell();
+  attachShellHandlers();
+}
+
+function renderSelect(){
+  return `
+    <div class="select-grid">
+      <div class="char-card dev" data-pick="dev">
+        <div class="stage">${REPS.dev}</div>
+        <div class="char-name" style="color:var(--blue)">Dev</div>
+        <div class="char-tag">Blue Corner</div>
+      </div>
+      <div class="char-card tomas" data-pick="tomas">
+        <div class="stage">${REPS.tomas}</div>
+        <div class="char-name" style="color:var(--red)">Tomas</div>
+        <div class="char-tag">Red Corner</div>
+      </div>
+    </div>
+    <div class="footer-note">Pick your fighter. This choice is locked to this device.</div>
+  `;
+}
+function attachSelectHandlers(){
+  document.querySelectorAll('[data-pick]').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      saveMe(el.getAttribute('data-pick'));
+      render();
+    });
+  });
+}
+
+function renderShell(){
+  const starts = allWeekStarts();
+  const dev = personWeeks('dev', starts);
+  const tomas = personWeeks('tomas', starts);
+  const myWeeks = me === 'dev' ? dev : tomas;
+  const oppWeeks = me === 'dev' ? tomas : dev;
+  const myCurrent = myWeeks[myWeeks.length-1];
+  const oppCurrent = oppWeeks[oppWeeks.length-1];
+
+  return `
+    <div class="tabs">
+      <button class="tab-btn ${activeTab==='log'?'active':''}" data-tab="log">Log Calls</button>
+      <button class="tab-btn ${activeTab==='vs'?'active':''}" data-tab="vs">Versus</button>
+    </div>
+    <div id="tab-body">
+      ${activeTab === 'log' ? renderLog(myCurrent, oppCurrent) : renderVersus(dev, tomas)}
+    </div>
+  `;
+}
+
+function renderLog(myCurrent, oppCurrent){
+  const myLabel = me === 'dev' ? 'Dev' : 'Tomas';
+  const oppLabel = me === 'dev' ? 'Tomas' : 'Dev';
+  const myColor = me === 'dev' ? 'var(--blue)' : 'var(--red)';
+  const pct = Math.min(100, Math.round(((GOAL - myCurrent.leftThisWeek) / GOAL) * 100));
+  const todaysEntries = data.entries.filter(e=>e.person===me && isToday(e.ts)).sort((a,b)=>b.ts-a.ts);
+  const todaysMeetings = data.meetings.filter(e=>e.person===me && isToday(e.ts)).length;
+  const daysLeft = daysUntilNextThursday();
+
+  return `
+    <div class="card">
+      <div class="me-header">
+        ${REPS[me].replace('id="'+me+'-rep"', '').replace('class="rep"','class="rep" style="width:46px;height:46px"')}
+        <div class="who">You're logging as <b style="color:${myColor}">${myLabel}</b></div>
+      </div>
+      <div class="big-stat">
+        <div class="num" style="color:${myCurrent.leftThisWeek === 0 ? 'var(--teal)' : 'var(--cream)'}">${myCurrent.leftThisWeek}</div>
+        <div class="lbl">Calls left this week</div>
+      </div>
+      ${myCurrent.bankedIn > 0 ? `<div class="bank-note">+${myCurrent.bankedIn} banked in from last week's overflow</div>` : ''}
+      ${myCurrent.bankedIn < 0 ? `<div class="bank-note" style="color:var(--red)">${myCurrent.bankedIn} carried in as a shortfall from last week</div>` : ''}
+      <div class="progress-track"><div class="progress-fill" style="width:${pct}%;background:${myColor}"></div></div>
+      <div class="week-note">${myCurrent.total} logged this week &middot; ${daysLeft} day${daysLeft===1?'':'s'} until Thursday reset</div>
+
+      <div class="input-row">
+        <input type="number" id="call-input" placeholder="# of calls" min="1" inputmode="numeric">
+        <button class="primary" id="log-calls-btn">Log Calls</button>
+      </div>
+      <button class="secondary" id="log-meeting-btn">+ Meeting Booked (${todaysMeetings} today)</button>
+    </div>
+
+    <div class="card">
+      <div class="section-title">This Week &middot; At a Glance</div>
+      <div class="glance">
+        <div class="who-mini ${me}">
+          <div class="n" style="color:${myColor}">${myLabel}</div>
+          <div class="v">${myCurrent.total}</div>
+        </div>
+        <div class="who-mini ${me==='dev'?'tomas':'dev'}">
+          <div class="n" style="color:${me==='dev'?'var(--red)':'var(--blue)'}">${oppLabel}</div>
+          <div class="v">${oppCurrent.total}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Today's Log</div>
+      ${todaysEntries.length === 0 ? `<div class="empty">No calls logged today yet.</div>` :
+        todaysEntries.map(e=>`<div class="entry"><span>${e.calls} calls</span><span class="t">${fmtTime(e.ts)}</span></div>`).join('')}
+    </div>
+  `;
+}
+
+function renderVersus(dev, tomas){
+  const d = dev[dev.length-1];
+  const t = tomas[tomas.length-1];
+  const maxTotal = Math.max(d.total, t.total, GOAL);
+
+  const weeks = [];
+  for(let i = dev.length - 1; i >= 0; i--){
+    weeks.push({ ws: dev[i].weekStart, dev: dev[i], tomas: tomas[i] });
+  }
+
+  return `
+    <div class="card">
+      <div class="vs-head">
+        <div class="vs-side">${REPS.dev}<div class="nm" style="color:var(--blue)">Dev</div></div>
+        <div class="vs-mid">VS</div>
+        <div class="vs-side">${REPS.tomas}<div class="nm" style="color:var(--red)">Tomas</div></div>
+      </div>
+
+      <div class="bar-compare">
+        <div class="bar-label"><span style="color:var(--blue)">Dev &middot; ${d.total} calls</span><span>${d.leftThisWeek} left</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100,(d.total/maxTotal)*100)}%;background:var(--blue)"></div></div>
+        <div class="bar-label"><span style="color:var(--red)">Tomas &middot; ${t.total} calls</span><span>${t.leftThisWeek} left</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100,(t.total/maxTotal)*100)}%;background:var(--red)"></div></div>
+      </div>
+
+      <div class="glance">
+        <div class="who-mini dev"><div class="n" style="color:var(--blue)">Dev meetings</div><div class="v">${d.meetings}</div></div>
+        <div class="who-mini tomas"><div class="n" style="color:var(--red)">Tomas meetings</div><div class="v">${t.meetings}</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Full Challenge History</div>
+      <table class="history">
+        <thead>
+          <tr><th>Week of</th><th>Dev</th><th>Tomas</th></tr>
+        </thead>
+        <tbody>
+          ${weeks.map(w=>`
+            <tr>
+              <td>${fmtDate(w.ws)}</td>
+              <td>${w.dev.total}${w.dev.overflow > 0 ? ` <span class="pill hit">+${w.dev.overflow}</span>` : ''}${w.dev.overflow < 0 ? ` <span class="pill miss">${w.dev.overflow}</span>` : ''} ${w.dev.hit ? '<span class="pill hit">HIT</span>' : '<span class="pill miss">—</span>'}</td>
+              <td>${w.tomas.total}${w.tomas.overflow > 0 ? ` <span class="pill hit">+${w.tomas.overflow}</span>` : ''}${w.tomas.overflow < 0 ? ` <span class="pill miss">${w.tomas.overflow}</span>` : ''} ${w.tomas.hit ? '<span class="pill hit">HIT</span>' : '<span class="pill miss">—</span>'}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function isToday(ts){
+  const a = new Date(ts), b = new Date();
+  return a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate();
+}
+
+/* ---------------- Handlers ---------------- */
+function attachShellHandlers(){
+  document.querySelectorAll('[data-tab]').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      activeTab = el.getAttribute('data-tab');
+      render();
+    });
+  });
+
+  const callsBtn = document.getElementById('log-calls-btn');
+  if(callsBtn){
+    callsBtn.addEventListener('click', async ()=>{
+      const input = document.getElementById('call-input');
+      const val = parseInt(input.value, 10);
+      if(!val || val <= 0) return;
+      callsBtn.disabled = true;
+      try{
+        await logCalls(me, val);
+        input.value = '';
+      }catch(e){ console.error('Save failed', e); alert('Could not save — check your connection and try again.'); }
+      callsBtn.disabled = false;
+    });
+  }
+
+  const meetingBtn = document.getElementById('log-meeting-btn');
+  if(meetingBtn){
+    meetingBtn.addEventListener('click', async ()=>{
+      meetingBtn.disabled = true;
+      try{
+        await logMeeting(me);
+      }catch(e){ console.error('Save failed', e); alert('Could not save — check your connection and try again.'); }
+      meetingBtn.disabled = false;
+    });
+  }
+}
+
+/* ---------------- Boxing intro ---------------- */
+function sleep(ms){ return new Promise(r => setTimeout(r, ms)); }
+
+let audioCtx = null;
+function ensureAudio(){
+  if(!audioCtx){
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  if(audioCtx.state === 'suspended') audioCtx.resume();
+}
+
+function playBell(){
+  ensureAudio();
+  const t = audioCtx.currentTime;
+  [880, 1318.5].forEach((freq, i) => {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(0.22 / (i + 1), t + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 1.3);
+    osc.connect(gain).connect(audioCtx.destination);
+    osc.start(t);
+    osc.stop(t + 1.35);
+  });
+}
+
+function playWhoosh(){
+  ensureAudio();
+  const t = audioCtx.currentTime;
+  const bufferSize = Math.floor(audioCtx.sampleRate * 0.5);
+  const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+  const d = buffer.getChannelData(0);
+  for(let i = 0; i < bufferSize; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+  const noise = audioCtx.createBufferSource();
+  noise.buffer = buffer;
+  const filter = audioCtx.createBiquadFilter();
+  filter.type = 'bandpass';
+  filter.frequency.setValueAtTime(1600, t);
+  filter.frequency.exponentialRampToValueAtTime(220, t + 0.5);
+  const gain = audioCtx.createGain();
+  gain.gain.setValueAtTime(0.22, t);
+  gain.gain.linearRampToValueAtTime(0, t + 0.5);
+  noise.connect(filter).connect(gain).connect(audioCtx.destination);
+  noise.start(t);
+}
+
+function playHit(){
+  ensureAudio();
+  const t = audioCtx.currentTime;
+  const bufferSize = Math.floor(audioCtx.sampleRate * 0.2);
+  const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+  const d = buffer.getChannelData(0);
+  for(let i = 0; i < bufferSize; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufferSize, 3);
+  const noise = audioCtx.createBufferSource();
+  noise.buffer = buffer;
+  const ng = audioCtx.createGain();
+  ng.gain.setValueAtTime(0.4, t);
+  ng.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+  noise.connect(ng).connect(audioCtx.destination);
+  noise.start(t);
+  const osc = audioCtx.createOscillator();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(130, t);
+  osc.frequency.exponentialRampToValueAtTime(40, t + 0.2);
+  const og = audioCtx.createGain();
+  og.gain.setValueAtTime(0.35, t);
+  og.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+  osc.connect(og).connect(audioCtx.destination);
+  osc.start(t);
+  osc.stop(t + 0.25);
+}
+
+function speak(text){
+  if(!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.pitch = 0.7;
+  utter.rate = 0.92;
+  utter.volume = 1;
+  const voices = speechSynthesis.getVoices();
+  const preferred = voices.find(v => /male|david|daniel|fred|alex|guy/i.test(v.name))
+    || voices.find(v => v.lang && v.lang.startsWith('en'));
+  if(preferred) utter.voice = preferred;
+  speechSynthesis.speak(utter);
+}
+function stopSpeaking(){
+  if('speechSynthesis' in window) speechSynthesis.cancel();
+}
+
+async function runIntro(){
+  const overlay = document.getElementById('intro-overlay');
+  const appWrap = document.getElementById('intro-app-wrap');
+  overlay.innerHTML = `
+    <div class="intro" id="intro">
+      <div class="spotlight-sweep"></div>
+      <div class="intro-skip" id="skip-intro">SKIP ▸</div>
+      <div class="intro-stage" id="intro-stage"></div>
+    </div>
+  `;
+  const introEl = document.getElementById('intro');
+  const stage = document.getElementById('intro-stage');
+  let skipped = false;
+  document.getElementById('skip-intro').addEventListener('click', ()=>{ skipped = true; finish(); });
+
+  async function step(html, ms){
+    if(skipped) return;
+    stage.innerHTML = html;
+    await sleep(ms);
+  }
+
+  function finish(){
+    overlay.innerHTML = '';
+    appWrap.classList.add('visible');
+  }
+
+  playWhoosh();
+  await step(`<div class="intro-line intro-eyebrow fade-in">Tonight's Main Event</div>`, 1400);
+  if(skipped) return finish();
+
+  playBell();
+  await step(`<div class="intro-line intro-title fade-in">The Dial-Off</div>`, 1900);
+  if(skipped) return finish();
+
+  introEl.classList.add('show-blue');
+  await step(`
+    <div class="corner-block left slide-left">
+      ${REPS.dev}
+      <div class="corner-label label-in" style="color:var(--blue)">In the blue corner</div>
+      <div class="corner-name zoom-pop" style="color:var(--blue)">Dev</div>
+    </div>
+  `, 2200);
+  if(skipped) return finish();
+
+  introEl.classList.add('show-red');
+  stage.innerHTML += `
+    <div class="corner-block right slide-right">
+      ${REPS.tomas}
+      <div class="corner-label label-in" style="color:var(--red)">In the red corner</div>
+      <div class="corner-name zoom-pop" style="color:var(--red)">Tomas</div>
+    </div>
+  `;
+  await sleep(2200);
+  if(skipped) return finish();
+
+  playHit();
+  stage.innerHTML += `<div class="intro-vs fade-in">VS</div>`;
+  introEl.classList.add('shake');
+  await sleep(1300);
+  if(skipped) return finish();
+
+  await step(`<div class="intro-line intro-tagline fade-in">250 calls. One week. No mercy.</div>`, 1700);
+  if(skipped) return finish();
+
+  stage.classList.add('fade-out');
+  await sleep(700);
+  finish();
+}
+
+function showIntroGate(){
+  const overlay = document.getElementById('intro-overlay');
+  overlay.innerHTML = `
+    <div class="intro" id="intro-gate">
+      <div class="intro-stage">
+        <div class="intro-line intro-eyebrow fade-in" style="position:static;margin-bottom:14px;">The Dial-Off</div>
+      </div>
+    </div>
+  `;
+  const gateStage = overlay.querySelector('.intro-stage');
+  gateStage.innerHTML += `
+    <button id="enter-ring" class="primary" style="position:absolute;font-size:14px;padding:14px 26px;">Enter The Ring</button>
+    <div id="skip-gate" style="position:absolute;bottom:60px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:1px;cursor:pointer;text-decoration:underline;">skip intro</div>
+  `;
+  document.getElementById('enter-ring').addEventListener('click', ()=>{
+    ensureAudio();
+    runIntro();
+  });
+  document.getElementById('skip-gate').addEventListener('click', ()=>{
+    overlay.innerHTML = '';
+    document.getElementById('intro-app-wrap').classList.add('visible');
+  });
+}
+
+/* ---------------- Init ---------------- */
+(async function init(){
+  document.getElementById('app').innerHTML = `<div class="empty">Loading...</div>`;
+  loadMe();
+  const ok = await refreshData();
+  if(!ok){
+    document.getElementById('app').innerHTML = `<div class="empty">Couldn't connect. Check your internet connection and refresh the page.</div>`;
+    return;
+  }
+  startPolling();
+  render();
+  showIntroGate();
+})();
+</script>
+</body>
+</html>
